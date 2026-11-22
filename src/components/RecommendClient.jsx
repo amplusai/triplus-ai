@@ -16,8 +16,8 @@ export default function RecommendClient() {
 
   return (
     <>
-      <div className="mt-12 rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur">
-        <label className="mb-4 block text-sm font-semibold text-blue-300">
+      <div className="mt-8 border-2 border-ink p-6 sm:p-8">
+        <label className="mb-4 block text-xs font-black uppercase tracking-widest">
           여행 스타일 입력
         </label>
 
@@ -28,12 +28,12 @@ export default function RecommendClient() {
             onKeyDown={(e) => e.key === "Enter" && handleRecommend()}
             type="text"
             placeholder="예: 도쿄 자유여행 3박4일 맛집 중심"
-            className="flex-1 rounded-2xl border border-white/10 bg-slate-900 px-5 py-4 text-white placeholder:text-slate-500 outline-none focus:border-blue-400"
+            className="flex-1 border-2 border-gray-300 px-4 py-3 outline-none placeholder:text-gray-400 focus:border-brand"
           />
 
           <button
             onClick={handleRecommend}
-            className="rounded-2xl bg-blue-500 px-8 py-4 font-semibold transition hover:bg-blue-400 hover:shadow-lg hover:shadow-blue-500/30"
+            className="bg-brand px-8 py-3 font-bold text-white hover:bg-brand-dark"
           >
             AI 추천 받기
           </button>
@@ -42,8 +42,8 @@ export default function RecommendClient() {
 
       {showResult && result && (
         <div className="mt-10">
-          <p className="mb-6 text-sm text-blue-300">
-            입력한 여행 스타일: <span className="text-white">{keyword}</span>
+          <p className="mb-6 text-sm text-gray-500">
+            입력한 여행 스타일: <span className="font-bold text-ink">{keyword}</span>
           </p>
 
           <div className="grid gap-6 md:grid-cols-4">
@@ -60,9 +60,9 @@ export default function RecommendClient() {
 
 function ResultCard({ title, content }) {
   return (
-    <div className="rounded-3xl border border-blue-400/20 bg-blue-500/10 p-6">
-      <h3 className="mb-3 text-xl font-bold">{title}</h3>
-      <p className="leading-7 text-slate-300">{content}</p>
+    <div className="border-t-4 border-brand bg-gray-50 p-6">
+      <h3 className="mb-3 text-lg font-black">{title}</h3>
+      <p className="leading-7 text-gray-700">{content}</p>
     </div>
   );
 }

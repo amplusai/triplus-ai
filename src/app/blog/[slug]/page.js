@@ -1,7 +1,10 @@
+import Link from "next/link";
 import { getPostBySlug, getRelatedPosts } from "@/lib/wordpress";
+import { getPostSection } from "@/lib/categories";
+import { formatDate, getExcerpt, getFeaturedImage, getReadingMinutes, getTitle } from "@/lib/postUtils";
 import TableOfContents from "@/components/TableOfContents";
-import PostCard from "@/components/PostCard";
 import ShareButtons from "@/components/ShareButtons";
+import { StoryCard } from "@/components/Story";
 
 function removeTocBlock(html) {
   const markers = ["ez-toc-container", "toc_container", "wp-block-table-of-contents", "rank-math-toc"];
@@ -43,28 +46,34 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
 
+  if (!post) return { title: "글을 찾을 수 없습니다 | AI Insight Korea" };
+
+  const title = getTitle(post);
+  const description = getExcerpt(post, 150);
+  const image = getFeaturedImage(post);
+
   return {
-    title: post
-      ? `${post.title.rendered} | AI Insight Korea`
-      : "Blog | AI Insight Korea",
-    description:
-      post?.excerpt?.rendered?.replace(/<[^>]+>/g, "").slice(0, 150) ||
-      "AI Insight Korea 여행 콘텐츠입니다.",
+    title: `${title} | AI Insight Korea`,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "article",
+      url: `/blog/${slug}`,
+      ...(image && { images: [{ url: image }] }),
+    },
   };
 }
 
 export default async function BlogDetailPage({ params }) {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
-  const featuredImage =
-    post?._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
 
   if (!post) {
     return (
-      <main className="min-h-screen bg-slate-950 px-6 pt-32 text-white">
-        <section className="mx-auto max-w-4xl">
-          <h1 className="text-4xl font-bold">글을 찾을 수 없습니다.</h1>
-        </section>
+      <main className="mx-auto w-full max-w-3xl px-4 py-24 sm:px-6">
+        <h1 className="text-3xl font-black">글을 찾을 수 없습니다.</h1>
+        <Link href="/" className="mt-6 inline-block font-bold text-brand hover:underline">← 홈으로</Link>
       </main>
     );
   }
@@ -74,86 +83,64 @@ export default async function BlogDetailPage({ params }) {
     .replace(/\sdata-lazy-src="([^"]+)"/gi, ' src="$1"')
     .replace(/\sdata-src="([^"]+)"/gi, ' src="$1"')
     // 복원 후 남은 base64 플레이스홀더 src 제거
-    .replace(/\ssrc="data:image[^"]*"/gi, '');
+    .replace(/\ssrc="data:image[^"]*"/gi, "");
 
-  const plainText = cleanContent.replace(/<[^>]+>/g, "");
-  const readingTime = Math.ceil(plainText.split(" ").length / 200);
+  const title = getTitle(post);
+  const section = getPostSection(post);
+  const featuredImage = getFeaturedImage(post);
+  const readingMinutes = getReadingMinutes(cleanContent);
 
-  const categoryId = post.categories?.[0];
-  const relatedPosts = categoryId
-    ? await getRelatedPosts(categoryId, slug)
-    : [];
+  const relatedPosts = section ? await getRelatedPosts(section.id, slug) : [];
 
   return (
-    <main className="min-h-screen bg-slate-950 px-6 pt-32 text-white">
-      <article className="mx-auto max-w-4xl">
-        <p className="mb-3 text-sm tracking-[0.3em] text-blue-400">
-          BLOG
-        </p>
-
-        <h1
-          className="mb-6 text-5xl font-bold leading-tight"
-          dangerouslySetInnerHTML={{ __html: post.title.rendered }}
-        />
-
-        {/* 작성일 + 읽는 시간 */}
-        <div className="mb-8 flex items-center gap-4 text-sm text-slate-400">
-          <span>{new Date(post.date).toLocaleDateString("ko-KR")}</span>
-          <span>•</span>
-          <span>{readingTime} min read</span>
-        </div>
+    <main className="w-full">
+      <article>
+        <header className="mx-auto max-w-3xl px-4 pt-10 sm:px-6">
+          {section && (
+            <Link href={section.href} className="text-xs font-bold uppercase tracking-widest text-brand hover:underline">
+              {section.label}
+            </Link>
+          )}
+          <h1 className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-5xl">{title}</h1>
+          <div className="mt-5 flex items-center gap-3 border-b border-gray-200 pb-5 text-sm text-gray-500">
+            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            <span aria-hidden>·</span>
+            <span>{readingMinutes}분 읽기</span>
+          </div>
+        </header>
 
         {featuredImage && (
-          <img
-            src={featuredImage}
-            alt={post.title.rendered}
-            className="mb-10 h-[420px] w-full rounded-3xl object-cover border border-white/10"
-          />
+          <div className="mx-auto mt-8 max-w-5xl sm:px-6">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={featuredImage} alt={title} className="max-h-[560px] w-full object-cover" />
+          </div>
         )}
 
-        <TableOfContents />
+        <div className="mx-auto mt-10 max-w-3xl px-4 sm:px-6">
+          <TableOfContents />
 
-        <div
-          className="blog-content prose prose-invert prose-lg max-w-none
-                     prose-headings:scroll-mt-28
-                     prose-headings:text-white
-                     prose-p:text-slate-300
-                     prose-a:text-blue-400
-                     prose-strong:text-white
-                     prose-img:rounded-3xl
-                     prose-img:border
-                     prose-img:border-white/10"
-          dangerouslySetInnerHTML={{ __html: cleanContent }}
-        />
+          <div
+            className="blog-content prose prose-lg max-w-none
+                       prose-headings:scroll-mt-24 prose-headings:font-black prose-headings:text-ink
+                       prose-p:leading-8 prose-p:text-gray-800
+                       prose-a:text-brand prose-strong:text-ink"
+            dangerouslySetInnerHTML={{ __html: cleanContent }}
+          />
 
-        {/* 공유 버튼 */}
-        <ShareButtons title={post.title.rendered} slug={slug} />
+          <ShareButtons title={title} slug={slug} />
+        </div>
       </article>
 
-      {/* 관련글 */}
       {relatedPosts.length > 0 && (
-        <section className="mx-auto mt-24 max-w-4xl">
-          <h2 className="mb-8 text-3xl font-bold">관련 글</h2>
-
-          <div className="grid gap-6 md:grid-cols-3">
-            {relatedPosts.map((related) => {
-              const image =
-                related._embedded?.["wp:featuredmedia"]?.[0]?.source_url || null;
-              const excerpt = related.excerpt.rendered
-                .replace(/<[^>]+>/g, "")
-                .slice(0, 100);
-
-              return (
-                <PostCard
-                  key={related.id}
-                  category="여행 콘텐츠"
-                  title={related.title.rendered}
-                  description={excerpt}
-                  slug={related.slug}
-                  image={image}
-                />
-              );
-            })}
+        <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+          <div className="flex items-end justify-between border-b-4 border-ink pb-2">
+            <h2 className="text-2xl font-black tracking-tight">{section.label} 관련 글</h2>
+            <Link href={section.href} className="text-sm font-bold text-brand hover:underline">더 보기 →</Link>
+          </div>
+          <div className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {relatedPosts.map((related) => (
+              <StoryCard key={related.id} post={related} />
+            ))}
           </div>
         </section>
       )}

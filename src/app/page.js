@@ -1,222 +1,122 @@
 import Link from "next/link";
+import { HeadlineItem, HeroStory, NumberedItem, StoryCard, StoryRow } from "@/components/Story";
+import { SECTIONS } from "@/lib/categories";
 import { getPosts } from "@/lib/wordpress";
-import PostCard from "@/components/PostCard";
 
 export const metadata = {
-  title: "AI Insight Korea — 인사이트 · 비즈니스 · AI 기술 · 여행",
-  description: "경험에서 나온 인사이트, 기술로 만드는 미래. 산업 인사이트, 글로벌 비즈니스, AI 기술, 여행 콘텐츠를 제공합니다.",
+  title: "AI Insight Korea — 인사이트 · 비즈니스 · AI 기술 · 여행 · 쇼핑",
+  description:
+    "경험에서 나온 인사이트, 기술로 만드는 미래. 산업 인사이트, 글로벌 비즈니스, AI 기술, 여행, 쇼핑 콘텐츠를 제공합니다.",
 };
 
-const categories = [
-  {
-    icon: "📰",
-    tag: "INSIGHTS",
-    title: "Insights",
-    desc: "AI 산업 동향, 에너지 시장, 글로벌 경제, 현장 리포트 등 분석과 해설 중심의 인사이트 콘텐츠.",
-    href: "/insights",
-    cta: "인사이트 보기",
-    subs: ["AI 산업 동향", "에너지 시장", "농업 트렌드", "글로벌 경제", "칼럼", "인터뷰"],
-    color: "from-orange-500/20 to-amber-500/10",
-    border: "hover:border-orange-400/50",
-  },
-  {
-    icon: "💼",
-    tag: "GLOBAL BUSINESS",
-    title: "Global Business",
-    desc: "필리핀 ODA, 스마트팜, 재생에너지, 해외진출 전략 등 현장 경험 기반의 글로벌 비즈니스 인사이트.",
-    href: "/business",
-    cta: "비즈니스 인사이트 보기",
-    subs: ["필리핀", "ODA", "해외진출", "수출입", "스마트팜", "재생에너지", "물류"],
-    color: "from-emerald-500/20 to-teal-500/10",
-    border: "hover:border-emerald-400/50",
-  },
-  {
-    icon: "🤖",
-    tag: "AI & TECHNOLOGY",
-    title: "AI & Tech",
-    desc: "Vision AI, LLM, Smart Factory, YOLO 등 실제 프로젝트에서 얻은 AI·기술 개발 경험을 공유합니다.",
-    href: "/ai",
-    cta: "AI 기술 보기",
-    subs: ["AI", "Vision AI", "LLM", "Smart Factory", "Smart Farm", "IoT", "YOLO"],
-    color: "from-violet-500/20 to-purple-500/10",
-    border: "hover:border-violet-400/50",
-  },
-  {
-    icon: "🌍",
-    tag: "TRAVEL",
-    title: "Travel",
-    desc: "전 세계 여행지 가이드, 항공권·호텔·투어 정보, 여행 꿀팁까지 직접 경험한 여행 콘텐츠를 제공합니다.",
-    href: "/travel",
-    cta: "여행 콘텐츠 보기",
-    subs: ["해외여행", "국내여행", "여행일정", "항공권", "호텔", "맛집", "여행꿀팁"],
-    color: "from-blue-500/20 to-cyan-500/10",
-    border: "hover:border-blue-400/50",
-  },
-];
-
-function stripHtml(html = "") {
-  return html.replace(/<[^>]+>/g, "");
-}
-function getFeaturedImage(post) {
-  return post?._embedded?.["wp:featuredmedia"]?.[0]?.source_url || null;
+function SectionHeading({ title, href }) {
+  return (
+    <div className="flex items-end justify-between border-b-4 border-ink pb-2">
+      <h2 className="text-2xl font-black tracking-tight">{title}</h2>
+      {href && (
+        <Link href={href} className="text-sm font-bold text-brand hover:underline">
+          더 보기 →
+        </Link>
+      )}
+    </div>
+  );
 }
 
 export default async function HomePage() {
   const posts = await getPosts();
-  const recentPosts = posts.slice(0, 3);
+
+  if (posts.length === 0) {
+    return (
+      <main className="mx-auto w-full max-w-7xl px-4 py-24 text-center text-gray-500 sm:px-6">
+        콘텐츠를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+      </main>
+    );
+  }
+
+  const [hero, ...others] = posts;
+  const headlines = others.slice(0, 4);
+  const latest = others.slice(4, 14);
+
+  // 섹션마다 최신 4개 (글이 있는 섹션만)
+  const sectionBlocks = SECTIONS.map((section) => ({
+    section,
+    posts: posts.filter((p) => p.categories?.includes(section.id)).slice(0, 4),
+  })).filter((b) => b.posts.length > 0);
+
+  // 사이드바: 섹션별 가장 최근 글 1개씩
+  const sectionPicks = sectionBlocks.map((b) => b.posts[0]);
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
+    <main className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+      {/* 오늘의 섹션 바로가기 */}
+      <nav className="flex gap-5 overflow-x-auto border-b border-gray-200 py-3 text-xs font-bold uppercase tracking-wider text-gray-500" aria-label="섹션">
+        {SECTIONS.map((s) => (
+          <Link key={s.href} href={s.href} className="shrink-0 hover:text-brand">
+            {s.label}
+          </Link>
+        ))}
+      </nav>
 
-      {/* ── Hero ── */}
-      <section className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute left-[-100px] top-[-100px] h-[500px] w-[500px] rounded-full bg-blue-500/20 blur-3xl" />
-          <div className="absolute bottom-[-100px] right-[-100px] h-[400px] w-[400px] rounded-full bg-violet-500/15 blur-3xl" />
-          <div className="absolute bottom-[20%] left-[10%] h-[300px] w-[300px] rounded-full bg-emerald-500/10 blur-3xl" />
-        </div>
-
-        <p className="mb-4 text-sm tracking-[0.3em] text-blue-400 uppercase">
-          Experience · Technology · Insight
-        </p>
-
-        <h1 className="mb-6 bg-gradient-to-r from-white via-blue-100 to-blue-300 bg-clip-text text-5xl font-bold text-transparent md:text-7xl">
-          AI Insight Korea
-        </h1>
-
-        <p className="mb-4 text-2xl font-semibold text-slate-200 md:text-3xl">
-          경험에서 나온 인사이트,
-        </p>
-        <p className="mb-10 text-2xl font-semibold text-slate-200 md:text-3xl">
-          기술로 만드는 미래
-        </p>
-
-        <p className="mb-12 max-w-2xl text-slate-400">
-          산업 인사이트 · 글로벌 비즈니스 · AI 기술 · 여행
-        </p>
-
-        <div className="flex flex-wrap justify-center gap-4">
-          {categories.map((cat) => (
-            <Link
-              key={cat.href}
-              href={cat.href}
-              className="rounded-2xl border border-white/10 bg-white/5 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:border-blue-400/50 hover:bg-white/10 hover:text-blue-400"
-            >
-              {cat.icon} {cat.title}
-            </Link>
+      {/* 헤드라인 */}
+      <section className="grid gap-8 py-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]" aria-label="주요 기사">
+        <HeroStory post={hero} />
+        <div>
+          <h2 className="mb-4 border-b-2 border-ink pb-2 text-sm font-black uppercase tracking-widest">Top Stories</h2>
+          {headlines.map((post) => (
+            <HeadlineItem key={post.id} post={post} />
           ))}
         </div>
-
-        {/* 스크롤 유도 */}
-        <div className="absolute bottom-10 flex flex-col items-center gap-2 text-slate-500">
-          <span className="text-xs tracking-widest">SCROLL</span>
-          <div className="h-8 w-0.5 bg-gradient-to-b from-slate-500 to-transparent" />
-        </div>
       </section>
 
-      {/* ── 4개 카테고리 섹션 ── */}
-      <section className="px-6 py-24">
-        <div className="mx-auto max-w-7xl">
-          <p className="mb-3 text-center text-sm tracking-[0.3em] text-blue-400">WHAT WE COVER</p>
-          <h2 className="mb-16 text-center text-4xl font-bold">4가지 핵심 영역</h2>
-
-          <div className="grid gap-6 md:grid-cols-2">
-            {categories.map((cat) => (
-              <div
-                key={cat.href}
-                className={`group rounded-3xl border border-white/10 bg-gradient-to-br ${cat.color} p-8 backdrop-blur transition ${cat.border}`}
-              >
-                <div className="mb-6 flex items-start justify-between">
-                  <div>
-                    <p className="mb-2 text-xs tracking-[0.2em] text-slate-400">{cat.tag}</p>
-                    <h3 className="text-2xl font-bold">
-                      <span className="mr-2">{cat.icon}</span>
-                      {cat.title}
-                    </h3>
-                  </div>
-                  <Link
-                    href={cat.href}
-                    className="rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-blue-400 hover:text-blue-400"
-                  >
-                    보기 →
-                  </Link>
-                </div>
-
-                <p className="mb-6 leading-7 text-slate-300">{cat.desc}</p>
-
-                <div className="flex flex-wrap gap-2">
-                  {cat.subs.map((s) => (
-                    <span
-                      key={s}
-                      className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-400"
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* 최신 글 + 사이드바 */}
+      <section className="mt-6 grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div>
+          <SectionHeading title="Latest" href="/blog" />
+          {latest.map((post) => (
+            <StoryRow key={post.id} post={post} />
+          ))}
+          <Link
+            href="/blog"
+            className="mt-8 block border-2 border-ink py-3 text-center text-sm font-black uppercase tracking-widest hover:bg-ink hover:text-white"
+          >
+            전체 글 보기
+          </Link>
         </div>
-      </section>
 
-      {/* ── 최신 콘텐츠 ── */}
-      {recentPosts.length > 0 && (
-        <section className="px-6 py-16">
-          <div className="mx-auto max-w-7xl">
-            <p className="mb-3 text-sm tracking-[0.3em] text-blue-400">LATEST CONTENT</p>
-            <div className="mb-10 flex items-end justify-between">
-              <h2 className="text-3xl font-bold">최신 콘텐츠</h2>
-              <Link
-                href="/travel"
-                className="rounded-xl border border-white/10 px-5 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-blue-400 hover:text-blue-400"
-              >
-                콘텐츠 전체 보기 →
-              </Link>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-3">
-              {recentPosts.map((post) => (
-                <PostCard
-                  key={post.id}
-                  category="콘텐츠"
-                  title={stripHtml(post.title?.rendered || "")}
-                  description={stripHtml(post.excerpt?.rendered || "").slice(0, 120)}
-                  slug={post.slug}
-                  image={getFeaturedImage(post)}
-                />
+        <aside className="space-y-10 lg:sticky lg:top-24 lg:self-start">
+          <section>
+            <h2 className="border-b-2 border-ink pb-2 text-sm font-black uppercase tracking-widest">섹션별 새 글</h2>
+            <ol>
+              {sectionPicks.map((post, i) => (
+                <NumberedItem key={post.id} post={post} index={i + 1} />
               ))}
-            </div>
+            </ol>
+          </section>
+
+          <section className="bg-ink p-6 text-white">
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-300">About</p>
+            <p className="mt-2 text-lg font-black leading-snug">경험에서 나온 인사이트,<br />기술로 만드는 미래</p>
+            <p className="mt-3 text-sm leading-6 text-gray-300">
+              현장에서 직접 부딪히며 얻은 산업·기술·여행 이야기를 전합니다.
+            </p>
+            <Link href="/about" className="mt-4 inline-block text-sm font-bold text-blue-300 hover:underline">
+              더 알아보기 →
+            </Link>
+          </section>
+        </aside>
+      </section>
+
+      {/* 섹션별 블록 */}
+      {sectionBlocks.map(({ section, posts: sectionPosts }) => (
+        <section key={section.href} className="mt-16" aria-label={section.label}>
+          <SectionHeading title={section.label} href={section.href} />
+          <div className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {sectionPosts.map((post) => (
+              <StoryCard key={post.id} post={post} />
+            ))}
           </div>
         </section>
-      )}
-
-      {/* ── 파트너 배너 ── */}
-      <section className="px-6 py-16">
-        <div className="mx-auto max-w-7xl">
-          <p className="mb-3 text-sm tracking-[0.3em] text-blue-400">PARTNER DEALS</p>
-          <h2 className="mb-10 text-3xl font-bold">파트너 서비스</h2>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {[
-              { label: "항공권 특가", badge: "최대 40% 할인", color: "from-blue-500/20 to-blue-600/10" },
-              { label: "호텔 특가", badge: "오늘만 특가", color: "from-cyan-500/20 to-cyan-600/10" },
-              { label: "투어 패키지", badge: "추천 1위", color: "from-indigo-500/20 to-indigo-600/10" },
-            ].map((deal) => (
-              <div
-                key={deal.label}
-                className={`flex items-center justify-between rounded-2xl border border-white/10 bg-gradient-to-r ${deal.color} p-6 transition hover:border-blue-400/40`}
-              >
-                <span className="text-lg font-semibold">{deal.label}</span>
-                <span className="rounded-full bg-blue-500/20 px-3 py-1 text-xs font-medium text-blue-300">
-                  {deal.badge}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      ))}
     </main>
   );
 }

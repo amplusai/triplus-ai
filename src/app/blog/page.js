@@ -1,33 +1,53 @@
+import { SectionHeader, StoryListing } from "@/components/SectionPage";
+import { getExcerpt, getTitle } from "@/lib/postUtils";
 import { getPosts } from "@/lib/wordpress";
-import BlogSearchClient from "@/components/BlogSearchClient";
 
 export const metadata = {
-  title: "Blog | AI Insight Korea",
-  description: "AI 여행, 스마트 여행, 추천 여행 콘텐츠",
+  title: "전체 글 | AI Insight Korea",
+  description: "AI Insight Korea의 모든 글 — 인사이트, 글로벌 비즈니스, AI 기술, 여행, 쇼핑.",
 };
 
-export default async function BlogPage() {
+export default async function BlogPage({ searchParams }) {
+  const { q = "", page } = (await searchParams) ?? {};
+  const query = String(q).trim();
   const posts = await getPosts();
 
+  const filtered = query
+    ? posts.filter((post) =>
+        `${getTitle(post)} ${getExcerpt(post, 1000)}`.toLowerCase().includes(query.toLowerCase())
+      )
+    : posts;
+
   return (
-    <main className="min-h-screen bg-slate-950 px-6 pt-32 text-white">
-      <section className="mx-auto max-w-6xl">
-        <p className="mb-3 text-sm tracking-[0.3em] text-blue-400">
-          BLOG
-        </p>
+    <main className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+      <SectionHeader
+        eyebrow={query ? "Search" : "All Stories"}
+        title={query ? `“${query}” 검색 결과` : "전체 글"}
+        desc={query ? `${filtered.length}개의 글을 찾았습니다.` : undefined}
+      />
 
-        <h1 className="mb-6 text-5xl font-bold">
-          여행 콘텐츠
-        </h1>
+      <form action="/blog" method="get" role="search" className="mt-6 flex max-w-xl gap-2">
+        <label htmlFor="blog-search" className="sr-only">검색</label>
+        <input
+          id="blog-search"
+          name="q"
+          type="search"
+          defaultValue={query}
+          placeholder="도쿄, 스마트팜, ChatGPT…"
+          className="flex-1 border-2 border-ink px-4 py-2 outline-none focus:border-brand"
+        />
+        <button type="submit" className="bg-ink px-5 text-sm font-bold text-white hover:bg-brand">
+          검색
+        </button>
+      </form>
 
-        <p className="max-w-2xl text-lg leading-8 text-slate-300">
-          여행 정보, 추천 코스, AI 기반 여행 인사이트를 제공합니다.
-        </p>
-
-        <div className="mt-16">
-          <BlogSearchClient posts={posts} />
-        </div>
-      </section>
+      <StoryListing
+        posts={filtered}
+        basePath="/blog"
+        page={Number(page) || 1}
+        query={query ? { q: query } : {}}
+        emptyText={query ? "검색 결과가 없습니다. 다른 검색어를 입력해 보세요." : undefined}
+      />
     </main>
   );
 }
