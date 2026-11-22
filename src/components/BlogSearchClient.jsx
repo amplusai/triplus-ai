@@ -5,12 +5,12 @@ import PostCard from "@/components/PostCard";
 
 const POSTS_PER_PAGE = 6;
 
+// WordPress 카테고리 ID → 표시 이름 (cms.amplusai.com 기준)
 const categoryMap = {
-  1: "전체",
-  3: "AI 여행 인사이트",
-  4: "여행 뉴스",
-  5: "여행 준비물",
-  6: "여행지 가이드",
+  28: "Insights",
+  30: "Global Business",
+  27: "AI & Tech",
+  25: "Travel",
 };
 
 function stripHtml(html = "") {
