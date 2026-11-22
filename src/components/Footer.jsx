@@ -12,7 +12,7 @@ export default function Footer() {
               <span className="text-lg font-black tracking-tight">Insight Korea</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-7 text-gray-400">
-              경험에서 나온 인사이트, 기술로 만드는 미래. 산업 인사이트·글로벌 비즈니스·AI 기술·여행·쇼핑을 다룹니다.
+              경험에서 나온 인사이트, 기술로 만드는 미래. 비즈니스 인사이트·AI 기술·여행·쇼핑을 다룹니다.
             </p>
             <a href="mailto:contact@amplusai.com" className="mt-4 inline-block text-sm text-gray-400 hover:text-white">
               contact@amplusai.com

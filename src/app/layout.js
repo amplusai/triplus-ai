@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 export const metadata = {
   metadataBase: new URL("https://amplusai.com"),
   title: "AI Insight Korea",
-  description: "경험에서 나온 인사이트, 기술로 만드는 미래 — 산업 인사이트·글로벌 비즈니스·AI 기술·여행·쇼핑 플랫폼",
+  description: "경험에서 나온 인사이트, 기술로 만드는 미래 — 비즈니스 인사이트·AI 기술·여행·쇼핑 플랫폼",
 
   verification: {
     google: "Co1x-SZH_ysJV5O2TWFvyA-rZ4xdZG0PWWalQdgwF50",
@@ -31,7 +31,7 @@ export const metadata = {
 
   openGraph: {
     title: "AI Insight Korea",
-    description: "경험에서 나온 인사이트, 기술로 만드는 미래 — 산업 인사이트·글로벌 비즈니스·AI 기술·여행·쇼핑 플랫폼",
+    description: "경험에서 나온 인사이트, 기술로 만드는 미래 — 비즈니스 인사이트·AI 기술·여행·쇼핑 플랫폼",
     url: "https://amplusai.com",
     siteName: "AI Insight Korea",
     images: [

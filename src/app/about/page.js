@@ -4,7 +4,7 @@ import { SECTIONS } from "@/lib/categories";
 export const metadata = {
   title: "About | AI Insight Korea",
   description:
-    "경험에서 나온 인사이트, 기술로 만드는 미래. AI Insight Korea는 산업 인사이트·글로벌 비즈니스·AI 기술·여행·쇼핑을 다루는 콘텐츠 플랫폼입니다.",
+    "경험에서 나온 인사이트, 기술로 만드는 미래. AI Insight Korea는 비즈니스 인사이트·AI 기술·여행·쇼핑을 다루는 콘텐츠 플랫폼입니다.",
 };
 
 const principles = [
@@ -33,7 +33,7 @@ export default function AboutPage() {
           <span className="text-brand">기술로 만드는 미래</span>
         </h1>
         <p className="mt-6 max-w-3xl text-lg leading-8 text-gray-600">
-          AI Insight Korea는 산업 인사이트·글로벌 비즈니스·AI 기술·여행·쇼핑을 한 곳에서 다루는 콘텐츠 플랫폼입니다.
+          AI Insight Korea는 비즈니스 인사이트·AI 기술·여행·쇼핑을 한 곳에서 다루는 콘텐츠 플랫폼입니다.
           교과서가 아닌 현장에서 얻은 경험을 바탕으로, 실질적이고 신뢰할 수 있는 콘텐츠를 제공합니다.
         </p>
       </header>

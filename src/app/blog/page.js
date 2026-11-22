@@ -4,7 +4,7 @@ import { getPosts } from "@/lib/wordpress";
 
 export const metadata = {
   title: "전체 글 | AI Insight Korea",
-  description: "AI Insight Korea의 모든 글 — 인사이트, 글로벌 비즈니스, AI 기술, 여행, 쇼핑.",
+  description: "AI Insight Korea의 모든 글 — 비즈니스 인사이트, AI 기술, 여행, 쇼핑.",
 };
 
 export default async function BlogPage({ searchParams }) {

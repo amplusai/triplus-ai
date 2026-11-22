@@ -4,9 +4,9 @@ import { SECTIONS } from "@/lib/categories";
 import { getPosts } from "@/lib/wordpress";
 
 export const metadata = {
-  title: "AI Insight Korea — 인사이트 · 비즈니스 · AI 기술 · 여행 · 쇼핑",
+  title: "AI Insight Korea — 비즈니스 인사이트 · AI 기술 · 여행 · 쇼핑",
   description:
-    "경험에서 나온 인사이트, 기술로 만드는 미래. 산업 인사이트, 글로벌 비즈니스, AI 기술, 여행, 쇼핑 콘텐츠를 제공합니다.",
+    "경험에서 나온 인사이트, 기술로 만드는 미래. 비즈니스 인사이트, AI 기술, 여행, 쇼핑 콘텐츠를 제공합니다.",
 };
 
 function SectionHeading({ title, href }) {

@@ -3,16 +3,9 @@ export const SECTIONS = [
   {
     id: 28,
     key: "insights",
-    label: "Insights",
+    label: "Business Insights",
     href: "/insights",
-    desc: "AI 산업 동향, 에너지 시장, 글로벌 경제를 현장 관점에서 분석하고 해설합니다.",
-  },
-  {
-    id: 30,
-    key: "business",
-    label: "Global Business",
-    href: "/business",
-    desc: "필리핀 ODA, 스마트팜, 재생에너지, 해외진출까지 현장 경험 기반의 비즈니스 이야기.",
+    desc: "AI 산업 동향, 에너지 시장, 글로벌 경제, 해외진출까지 현장 관점에서 분석하고 해설합니다.",
   },
   {
     id: 27,
