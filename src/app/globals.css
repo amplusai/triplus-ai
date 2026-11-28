@@ -37,7 +37,20 @@ body {
 .blog-content .wp-block-list li     { margin-bottom: 0.5rem; }
 .blog-content .wp-block-quote       { border-left: 4px solid var(--color-brand); padding-left: 1.25rem; margin: 2rem 0; color: #475569; }
 .blog-content .wp-block-separator   { border-color: #e5e7eb; margin: 2.5rem 0; }
-.blog-content .wp-block-code        { background: #f3f4f6; border-radius: 0.375rem; padding: 1rem 1.25rem; font-size: 0.875rem; overflow-x: auto; }
+/* 코드·서식 블록: 밝은 배경 + 진한 글자 (typography 기본값은 어두운 배경용 밝은 글자) */
+.blog-content pre,
+.blog-content .wp-block-code,
+.blog-content .wp-block-preformatted {
+  background: #f3f4f6;
+  color: #1f2937;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.375rem;
+  padding: 1rem 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.blog-content pre code { color: inherit; background: none; padding: 0; font-size: inherit; }
 
 /* WordPress 본문 삽입 이미지 */
 .blog-content img {
